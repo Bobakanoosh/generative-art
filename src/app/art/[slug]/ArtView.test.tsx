@@ -16,7 +16,7 @@ vi.mock('./VideoExport', () => ({ default: () => <button type="button">Record vi
 
 import { encodeGeneration } from '@/lib/piece/share';
 import { defaultsOf } from '@/lib/piece/schema';
-import { getPiece } from '@/pieces';
+import { getPiece, listPieces } from '@/pieces';
 import ArtView from './ArtView';
 
 afterEach(cleanup);
@@ -57,6 +57,36 @@ describe('ArtView layout', () => {
     expect(within(panel).getByRole('link', { name: 'Download PNG' }).getAttribute('href')).toMatch(/^\/api\/render\?slug=flow-ribbons&g=/);
     expect(within(panel).getByRole('button', { name: 'Record video' })).toBeTruthy();
     expect(within(panel).getByRole('link', { name: 'Print or save as PDF' }).getAttribute('href')).toMatch(/^\/art\/flow-ribbons\/print\?g=/);
+  });
+
+  it.each(listPieces().map((p) => p.slug))('%s: every setting has a pin', (slug) => {
+    renderArt(slug);
+    for (const spec of Object.values(getPiece(slug)!.schema)) {
+      expect(screen.getByRole('button', { name: `Pin ${spec.label}` }).getAttribute('aria-pressed')).toBe(String(spec.randomize === false));
+    }
+  });
+
+  it('Randomize keeps a pinned value, and the pin survives a remount', () => {
+    localStorage.clear();
+    const value = () => (screen.getByRole('textbox', { name: 'Particles value' }) as HTMLInputElement).value;
+    renderArt('flow-ribbons');
+    const before = value();
+    fireEvent.click(screen.getByRole('button', { name: 'Pin Particles' }));
+    for (let i = 0; i < 8; i++) {
+      fireEvent.click(screen.getByRole('button', { name: 'Randomize' }));
+      expect(value()).toBe(before);
+    }
+    cleanup();
+    renderArt('flow-ribbons');
+    const pin = screen.getByRole('button', { name: 'Pin Particles' });
+    expect(pin.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(pin);
+    const seen = new Set<string>();
+    for (let i = 0; i < 8; i++) {
+      fireEvent.click(screen.getByRole('button', { name: 'Randomize' }));
+      seen.add(value());
+    }
+    expect(seen.size).toBeGreaterThan(1);
   });
 
   it('regenerate changes the seed in the meta line', () => {

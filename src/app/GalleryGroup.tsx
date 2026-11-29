@@ -2,23 +2,29 @@ import type { CSSProperties } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { GalleryGroup as Group, GalleryItem } from '@/lib/piece/thumbnails';
-import { galleryGroupStyle } from './galleryLayout';
+import { galleryArrangement, galleryGroupStyle } from './galleryLayout';
 
 /*
- * One piece on the gallery wall: a large primary and two follow-ups, set close
+ * One piece on the gallery wall: a large primary and its follow-ups, set close
  * together (16 px) so they read as one unit against the wide space between
  * groups.
  *
  * Desktop (lg): the primary in a flexible column, the follow-ups stacked in a
  * narrow one beside it (`galleryLayout.ts`), sized so the stack is exactly as
- * tall as the primary at the piece's own aspect. The group is narrowed so the
+ * tall as the primary at the piece's own aspect; beyond four, the rest hang in
+ * full-width rows below. The group is narrowed so the
  * primary fits the viewport height and hangs centred on the wall.
  *
- * Mobile: primary full width, the two follow-ups as a 2-column row beneath.
+ * Mobile: primary full width, the follow-ups in 2 columns beneath (an odd last
+ * one takes the full width).
  */
 
 const PRIMARY_SIZES = '(min-width: 1024px) min(62vw, 760px), calc(100vw - 48px)';
-const FOLLOW_UP_SIZES = '(min-width: 1024px) min(31vw, 380px), calc(50vw - 30px)';
+/** Alone or beside a narrow stack the primary takes most of the wall. */
+const WIDE_PRIMARY_SIZES = '(min-width: 1024px) min(90vw, 1120px), calc(100vw - 48px)';
+
+const followUpSizes = (stack: number, fullWidthOnMobile: boolean) =>
+  `(min-width: 1024px) ${stack === 1 ? 'min(46vw, 560px)' : 'min(31vw, 380px)'}, ${fullWidthOnMobile ? 'calc(100vw - 48px)' : 'calc(50vw - 30px)'}`;
 
 function Frame({
   item,
@@ -52,32 +58,49 @@ function Frame({
 
 export function GalleryGroup({ group, first = false }: { group: Group; first?: boolean }) {
   const { aspect, title, primary, followUps } = group;
+  const { stack, rows } = galleryArrangement(followUps.length);
+  const total = 1 + followUps.length;
+  // Start of each row within followUps (the stack comes first).
+  const rowStarts = rows.map((_, r) => stack + rows.slice(0, r).reduce((a, b) => a + b, 0));
+  const frame = (item: GalleryItem, k: number) => {
+    const oddLast = k === followUps.length - 1 && followUps.length % 2 === 1;
+    return (
+      <Frame
+        key={item.code}
+        item={item}
+        label={`${title} — variation ${k + 2}`}
+        sizes={followUpSizes(stack, oddLast)}
+        className={`aspect-(--a) ${oddLast ? 'col-span-2 lg:col-span-1' : ''}`}
+      />
+    );
+  };
   const headingId = `piece-${group.slug}`;
 
   return (
-    <article aria-labelledby={headingId} className="mx-auto w-full lg:max-w-(--group-max)" style={galleryGroupStyle(aspect)}>
+    <article aria-labelledby={headingId} className="mx-auto w-full lg:max-w-(--group-max)" style={galleryGroupStyle(aspect, followUps.length)}>
       <div className="grid grid-cols-2 items-start gap-3 lg:grid-cols-(--cols) lg:gap-4">
         <Frame
           item={primary}
           label={`${title} — featured`}
-          sizes={PRIMARY_SIZES}
+          sizes={stack === 1 || stack === 2 ? PRIMARY_SIZES : WIDE_PRIMARY_SIZES}
           preload={first}
           className="col-span-2 aspect-(--a) lg:col-span-1"
         />
-        <div className="contents lg:flex lg:flex-col lg:gap-4">
-          {followUps.map((item, k) => (
-            <Frame
-              key={item.code}
-              item={item}
-              label={`${title} — variation ${k + 2}`}
-              sizes={FOLLOW_UP_SIZES}
-              className="aspect-(--a)"
-            />
-          ))}
-        </div>
+        {stack > 0 && (
+          <div className="contents lg:flex lg:flex-col lg:gap-4">{followUps.slice(0, stack).map(frame)}</div>
+        )}
+        {rows.map((count, r) => (
+          <div
+            key={rowStarts[r]}
+            className="contents lg:col-span-full lg:grid lg:grid-cols-(--row) lg:gap-4"
+            style={{ '--row': `repeat(${count}, minmax(0, 1fr))` } as CSSProperties}
+          >
+            {followUps.slice(rowStarts[r], rowStarts[r] + count).map((item, k) => frame(item, rowStarts[r] + k))}
+          </div>
+        ))}
       </div>
 
-      <div className="mt-5 grid gap-x-4 gap-y-4 lg:mt-6 lg:grid-cols-(--cols)">
+      <div className="mt-5 grid gap-x-4 gap-y-4 lg:mt-6 lg:grid-cols-(--caption-cols)">
         <div>
           <h2 id={headingId} className="font-serif text-[32px] leading-[1.05] tracking-[-0.005em] text-fg lg:text-[40px]">
             {title}
@@ -86,7 +109,7 @@ export function GalleryGroup({ group, first = false }: { group: Group; first?: b
         </div>
         <div className="flex items-baseline justify-between gap-4 lg:pt-3">
           <p className="font-mono text-xs tabular-nums text-faint">
-            v{group.version} · {1 + followUps.length} variations
+            v{group.version} · {total} {total === 1 ? 'variation' : 'variations'}
           </p>
           <Link
             href={primary.href}

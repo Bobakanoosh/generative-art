@@ -3,6 +3,7 @@
 import { useId } from 'react';
 import { Chips } from '@/components/controls/Chips';
 import { ColorSwatch } from '@/components/controls/ColorSwatch';
+import { PinContext } from '@/components/controls/PinButton';
 import { PaletteEditor } from '@/components/controls/PaletteEditor';
 import { Segmented } from '@/components/controls/Segmented';
 import { Slider } from '@/components/controls/Slider';
@@ -23,10 +24,13 @@ interface ParamPanelProps {
   schema: ParamSchema;
   params: Params;
   onChange: OnChange;
+  /** Params Randomize keeps; with `onTogglePin`, every row gets a pin button. */
+  pinned?: ReadonlySet<string>;
+  onTogglePin?(key: string): void;
 }
 
 /** One control per schema entry, grouped by `group` in first-appearance order, each group under a hairline. */
-export default function ParamPanel({ schema, params, onChange }: ParamPanelProps) {
+export default function ParamPanel({ schema, params, onChange, pinned, onTogglePin }: ParamPanelProps) {
   const baseId = useId();
   const groups = new Map<string, [string, Entry][]>();
   for (const [key, spec] of Object.entries(schema)) {
@@ -47,13 +51,17 @@ export default function ParamPanel({ schema, params, onChange }: ParamPanelProps
             </h2>
             <div className="mt-4 space-y-5">
               {entries.map(([key, spec]) => (
-                <Control
+                <PinContext
                   key={key}
-                  id={`${baseId}${key}`}
-                  spec={spec}
-                  value={params[key]}
-                  onChange={(value, live) => onChange(key, value, live ?? false)}
-                />
+                  value={onTogglePin ? { pinned: pinned?.has(key) ?? false, toggle: () => onTogglePin(key) } : null}
+                >
+                  <Control
+                    id={`${baseId}${key}`}
+                    spec={spec}
+                    value={params[key]}
+                    onChange={(value, live) => onChange(key, value, live ?? false)}
+                  />
+                </PinContext>
               ))}
             </div>
           </section>

@@ -74,6 +74,24 @@ describe('ParamPanel', () => {
     expect(onChange).toHaveBeenLastCalledWith('pal', ['#111111', '#222222', '#222222'], false);
   });
 
+  it('every kind of control gets a pin button that reports its key and shows its state', () => {
+    const onTogglePin = vi.fn();
+    const onChange = vi.fn();
+    render(<ParamPanel schema={schema} params={params} onChange={onChange} pinned={new Set(['size'])} onTogglePin={onTogglePin} />);
+    for (const [key, spec] of Object.entries(schema)) {
+      const pin = screen.getByRole('button', { name: `Pin ${spec.label}` });
+      expect(pin.getAttribute('aria-pressed')).toBe(String(key === 'size'));
+      fireEvent.click(pin);
+      expect(onTogglePin).toHaveBeenLastCalledWith(key);
+    }
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('shows no pins without a pin handler', () => {
+    setup();
+    expect(screen.queryByRole('button', { name: /^Pin / })).toBeNull();
+  });
+
   it('integer sliders step by 1; number sliders use the schema step', () => {
     setup();
     expect((screen.getByRole('slider', { name: 'Count' }) as HTMLInputElement).step).toBe('1');

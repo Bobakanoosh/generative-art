@@ -10,7 +10,7 @@ Nothing here commits or pushes. **Never `git commit` without the artist's explic
 Production (`NODE_ENV=production`, i.e. `next build`/`start`) treats versions with `local: true` as nonexistent: `getPiece` and `listPieces` skip them, so they have no gallery tile, page, or render API. Publishing means removing that flag.
 
 ## Checklist
-1. In `src/pieces/<slug>/v<N>/index.ts`: delete `local: true`. Confirm `featured` has the final share codes (3 or so, each with `v` = `version`) and the piece is registered in `src/pieces/index.ts`.
+1. In `src/pieces/<slug>/v<N>/index.ts`: delete `local: true`. Confirm `featured` has the final share codes (at least one, any number, each with `v` = `version`) and the piece is registered in `src/pieces/index.ts`.
 2. `npm run lint` - no banned APIs, no errors.
 3. Record snapshot hashes, then verify:
    - bash: `UPDATE_SNAPSHOTS=1 npm test` then `npm test`

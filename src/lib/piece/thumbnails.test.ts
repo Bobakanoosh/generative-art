@@ -90,7 +90,7 @@ describe('galleryGroups', () => {
   const three = (slug: string, local = false) => ({ ...fake(slug, [`${slug}1`, `${slug}2`, `${slug}3`], local), description: `D ${slug}` });
   beforeEach(() => {
     __resetRegistryForTests();
-    registerPieces([three('a'), three('b', true), fake('c', ['c1', 'c2']), { ...three('d'), description: undefined, aspect: 0.8 }]);
+    registerPieces([three('a'), three('b', true), fake('c', []), { ...three('d'), description: undefined, aspect: 0.8 }]);
   });
   afterEach(() => vi.unstubAllEnvs());
 
@@ -113,8 +113,15 @@ describe('galleryGroups', () => {
     const flat = galleryGroups().flatMap((g) => [g.primary, ...g.followUps]);
     expect(flat).toEqual(galleryItems().filter((i) => i.slug !== 'c'));
   });
-  it('omits a piece without three featured codes (only possible for a local draft)', () => {
+  it('omits a piece without featured codes (only possible for a local draft)', () => {
     expect(galleryGroups().some((g) => g.slug === 'c')).toBe(false);
+  });
+  it.each([1, 2, 4, 9])('shows all %s featured codes of a piece', (n) => {
+    __resetRegistryForTests();
+    const codes = Array.from({ length: n }, (_, k) => `e${k}`);
+    registerPieces([fake('e', codes)]);
+    const [g] = galleryGroups();
+    expect([g.primary, ...g.followUps].map((i) => i.code)).toEqual(codes);
   });
   it('excludes local pieces in production', () => {
     vi.stubEnv('NODE_ENV', 'production');

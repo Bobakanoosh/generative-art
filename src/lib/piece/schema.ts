@@ -1,3 +1,4 @@
+import { pinnedKeys } from './pins';
 import type { Rng } from '@/lib/art/rng';
 import type { ParamSchema, Params } from './types';
 
@@ -132,10 +133,16 @@ function randomHex(rng: Rng): string {
   return out;
 }
 
-export function randomizeParams(schema: ParamSchema, rng: Rng, current: Params): Params {
+/** Random values for every param except the `pinned` ones, which keep their current value. */
+export function randomizeParams(
+  schema: ParamSchema,
+  rng: Rng,
+  current: Params,
+  pinned: ReadonlySet<string> = pinnedKeys(schema, {}),
+): Params {
   const out: Params = {};
   for (const [key, spec] of Object.entries(schema)) {
-    if (spec.randomize === false) {
+    if (pinned.has(key)) {
       out[key] = Object.prototype.hasOwnProperty.call(current, key)
         ? current[key]
         : cloneDefault(spec.default);

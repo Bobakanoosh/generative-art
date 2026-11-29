@@ -9,7 +9,7 @@ export default function Home() {
     <main className="mx-auto w-full max-w-[1200px] px-4 pb-24 pt-8 sm:px-6 lg:px-10 lg:pt-10">
       <h1 className="sr-only">{SITE_TITLE}</h1>
       {/* Sized like the first group, so the line starts at its left edge on the centred wall. */}
-      <div className="mx-auto w-full lg:max-w-(--group-max)" style={groups[0] ? galleryGroupStyle(groups[0].aspect) : undefined}>
+      <div className="mx-auto w-full lg:max-w-(--group-max)" style={groups[0] ? galleryGroupStyle(groups[0].aspect, groups[0].followUps.length) : undefined}>
         <p className="max-w-[52ch] text-sm text-muted">{SITE_DESCRIPTION}</p>
       </div>
       <div className="mt-8 divide-y divide-line lg:mt-10">

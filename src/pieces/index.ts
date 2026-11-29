@@ -9,10 +9,11 @@ import murmurationV1 from './murmuration/v1';
 import murmurationV2 from './murmuration/v2';
 import coloniesV1 from './colonies/v1';
 import coloniesV2 from './colonies/v2';
+import sierpinskiArrowheadV1 from './sierpinski-arrowhead/v1';
 import tangentFieldV1 from './tangent-field/v1';
 import treeV1 from './tree/v1';
 
-const PIECES: PieceDefinition[] = [flowRibbonsV1, murmurationV1, murmurationV2, coloniesV1, coloniesV2, crystalsV1, treeV1, tangentFieldV1, bezierDriftV1];
+const PIECES: PieceDefinition[] = [flowRibbonsV1, murmurationV1, murmurationV2, coloniesV1, coloniesV2, crystalsV1, treeV1, tangentFieldV1, bezierDriftV1, sierpinskiArrowheadV1];
 
 // Skip anything already registered so a re-evaluated module (HMR, duplicate
 // bundles sharing the registry) never trips the duplicate-registration guard.

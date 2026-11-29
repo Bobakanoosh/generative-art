@@ -28,6 +28,7 @@ URLs: `/art/<slug>?g=<code>` page; `/art/<slug>/print?g=<code>` print page; `/ap
 ## Playback, video, print
 - Player (`PlayerBar`): builds play back over about 10 s at 1x (ease `t^1.6`), speeds 0.5x/1x/2x/Instant, scrub/seek, `phases` ticks. Pacing is viewer-only; the final image equals the instant render.
 - Video export (`VideoExport`): MP4 (WebM where H.264 can't be encoded) at 30 fps, 1080 px long edge; GIF at 15 fps, 540 px. Both 8 s build + 2 s hold, rendered frame-locked.
+- Pins (`src/lib/piece/pins.ts`): each setting has a pin button; Randomize skips pinned settings. Remembered per piece in `localStorage`, never in the share code; `randomize: false` params start pinned.
 - Print (`/art/<slug>/print`): paper sizes letter, a4, a3, 8x10, 11x14, 12x16, 18x24; 300 DPI tiles (max 2048 px edge), 0.5 in margin, optional caption (default on).
 - Layout: `src/lib/playback` (pacing, seek, speed preference, playback loop), `src/lib/video` (frame plan, encode), `src/lib/print` (paper layout, tiles); UI in `src/app/art/[slug]/` (`PlayerBar.tsx`, `VideoExport.tsx`, `print/`).
 

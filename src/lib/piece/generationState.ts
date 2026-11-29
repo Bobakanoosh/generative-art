@@ -27,7 +27,7 @@ export interface GenerationState {
  */
 export type GenerationAction =
   | { type: 'regenerate'; seed: string }
-  | { type: 'randomize'; schema: ParamSchema; seed: string; rng: Rng }
+  | { type: 'randomize'; schema: ParamSchema; seed: string; rng: Rng; pinned?: ReadonlySet<string> }
   | { type: 'reset'; schema: ParamSchema; seed: string }
   /** `live`: an in-progress change (slider drag) that draws instantly; a commit replays the build. */
   | { type: 'setParam'; schema: ParamSchema; key: string; value: unknown; live: boolean }
@@ -48,7 +48,7 @@ export function generationReducer(state: GenerationState, action: GenerationActi
     case 'randomize':
       return {
         ...state,
-        gen: { v: state.gen.v, s: action.seed, p: randomizeParams(action.schema, action.rng, state.gen.p) },
+        gen: { v: state.gen.v, s: action.seed, p: randomizeParams(action.schema, action.rng, state.gen.p, action.pinned) },
         motion: 'play',
       };
     case 'reset':

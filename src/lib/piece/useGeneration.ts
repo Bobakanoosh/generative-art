@@ -45,7 +45,8 @@ export interface UseGeneration {
   /** Delay before the canvas should re-render for the latest change. */
   renderDelayMs: number;
   regenerate(): void;
-  randomize(): void;
+  /** Params in `pinned` keep their value; omitted, the piece's own pins apply. */
+  randomize(pinned?: ReadonlySet<string>): void;
   reset(): void;
   /** `live`: an in-progress drag (drawn instantly); omit/false to commit (replays the build). */
   setParam(key: string, value: unknown, live?: boolean): void;
@@ -145,12 +146,12 @@ export function useGeneration(slug: string, initialCode: string | null, initialS
     dispatch({ type: 'regenerate', seed: newSeed() });
   }, []);
 
-  const randomize = useCallback(() => {
+  const randomize = useCallback((pinned?: ReadonlySet<string>) => {
     const seed = newSeed();
     historyMode.current = 'push';
     setRenderDelayMs(0);
     // A second fresh seed drives the param choices so they don't correlate with the image seed.
-    dispatch({ type: 'randomize', schema, seed, rng: createRng(newSeed()) });
+    dispatch({ type: 'randomize', schema, seed, rng: createRng(newSeed()), pinned });
   }, [schema]);
 
   // Reset restores default params on the current seed, so the composition stays recognisable.

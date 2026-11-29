@@ -55,7 +55,7 @@ export function galleryItems(): GalleryItem[] {
   return listPieces().flatMap((p) => p.featured.map((code) => itemFor(p, code)));
 }
 
-/** A piece on the gallery wall: its primary image and two follow-ups. */
+/** A piece on the gallery wall: its primary image and any number of follow-ups. */
 export interface GalleryGroup {
   slug: string;
   title: string;
@@ -63,26 +63,25 @@ export interface GalleryGroup {
   aspect: number;
   version: number;
   primary: GalleryItem;
-  followUps: [GalleryItem, GalleryItem];
+  followUps: GalleryItem[];
 }
 
 /**
  * One group per listed piece (listPieces order): featured[0] is the primary,
- * featured[1..2] the follow-ups. Published pieces always have exactly three
- * featured codes (tests/featured.test.ts); a local draft with fewer is left
- * off the wall rather than shown as a broken group.
+ * the rest the follow-ups. Published pieces always have at least one featured
+ * code (tests/featured.test.ts); a local draft with none is left off the wall.
  */
 export function galleryGroups(): GalleryGroup[] {
   return listPieces().flatMap((p) => {
-    if (p.featured.length < 3) return [];
-    const [primary, second, third] = p.featured.map((code) => itemFor(p, code));
+    if (p.featured.length === 0) return [];
+    const [primary, ...followUps] = p.featured.map((code) => itemFor(p, code));
     const group: GalleryGroup = {
       slug: p.slug,
       title: p.title,
       aspect: p.aspect,
       version: p.version,
       primary,
-      followUps: [second, third],
+      followUps,
     };
     if (p.description !== undefined) group.description = p.description;
     return [group];

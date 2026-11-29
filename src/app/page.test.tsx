@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import Home from './page';
+import { GalleryGroup } from './GalleryGroup';
 import { galleryGroups } from '@/lib/piece/thumbnails';
 import { SITE_DESCRIPTION } from '@/lib/site';
 
@@ -23,14 +24,13 @@ describe('gallery page', () => {
       const links = within(article).getAllByRole('link');
       expect(links.map((l) => l.textContent)).toEqual([
         `${g.title} — featured`,
-        `${g.title} — variation 2`,
-        `${g.title} — variation 3`,
+        ...g.followUps.map((_, j) => `${g.title} — variation ${j + 2}`),
         expect.stringMatching(/^Open piece/),
       ]);
       expect(links.map((l) => l.getAttribute('href'))).toEqual([
-        g.primary.href, g.followUps[0].href, g.followUps[1].href, g.primary.href,
+        g.primary.href, ...g.followUps.map((f) => f.href), g.primary.href,
       ]);
-      expect(within(article).getByText(`v${g.version} · 3 variations`)).toBeTruthy();
+      expect(within(article).getByText(`v${g.version} · ${1 + g.followUps.length} variations`)).toBeTruthy();
       if (g.description) expect(within(article).getByText(g.description)).toBeTruthy();
 
       // Never crop: every image is contained in a box of the piece's aspect.
@@ -41,10 +41,19 @@ describe('gallery page', () => {
     }
   });
 
+  it.each([1, 2, 4, 5, 6, 12])('a group of %s shows every image once, in order', (n) => {
+    const [g] = galleryGroups();
+    const item = (k: number) => ({ ...g.primary, code: `c${k}`, href: `/art/x?g=c${k}` });
+    render(<GalleryGroup group={{ ...g, primary: item(0), followUps: Array.from({ length: n - 1 }, (_, k) => item(k + 1)) }} />);
+    const hrefs = screen.getAllByRole('link').map((l) => l.getAttribute('href'));
+    expect(hrefs).toEqual([...Array.from({ length: n }, (_, k) => `/art/x?g=c${k}`), '/art/x?g=c0']);
+    expect(screen.getByText(`v${g.version} · ${n} ${n === 1 ? 'variation' : 'variations'}`)).toBeTruthy();
+  });
+
   it('eagerly loads only the first primary; the rest lazy-load', () => {
     render(<Home />);
     const imgs = [...document.querySelectorAll('img')];
-    expect(imgs).toHaveLength(galleryGroups().length * 3);
+    expect(imgs).toHaveLength(galleryGroups().reduce((n, g) => n + 1 + g.followUps.length, 0));
     expect(imgs[0].getAttribute('loading')).not.toBe('lazy');
     for (const img of imgs.slice(1)) expect(img.getAttribute('loading')).toBe('lazy');
   });

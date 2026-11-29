@@ -78,7 +78,7 @@ const schema = defineSchema({
 });
 type P = ParamsOf<typeof schema>; // { count: number; scale: number; palette: string[]; mode: 'lines' | 'dots' }
 ```
-`randomize: false` keeps a param out of the Randomize button. Param keys, ranges, and defaults are part of the frozen contract once deployed (share codes store them).
+`randomize: false` starts a param pinned, so the Randomize button skips it until the viewer unpins it. Param keys, ranges, and defaults are part of the frozen contract once deployed (share codes store them).
 
 ## Rules
 - All randomness comes from the `rng` given to `setup` (see `seeded-randomness-and-determinism`).

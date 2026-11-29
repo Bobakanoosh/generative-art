@@ -131,7 +131,7 @@ describe('Icon', () => {
   it('lists every icon name', () => {
     expect([...ICON_NAMES].sort()).toEqual(
       [
-        'play', 'pause', 'replay', 'skip', 'restart', 'capture', 'record', 'stop', 'download', 'print',
+        'pin', 'play', 'pause', 'replay', 'skip', 'restart', 'capture', 'record', 'stop', 'download', 'print',
         'link', 'check', 'close', 'shuffle', 'dice', 'reset', 'chevron-down', 'arrow-left', 'video',
       ].sort(),
     );

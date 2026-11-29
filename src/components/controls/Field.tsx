@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { PinButton } from './PinButton';
 
 /** Every control reports `(value, live)`: `live` is an in-progress change drawn instantly; omitted/false commits. */
 export type ControlProps<T> = {
@@ -17,6 +18,7 @@ export const labelId = (id: string) => `${id}-label`;
  * right (`aside`), the description under it, then an optional block control.
  * `labelFor` makes the label a real `<label for>`; grouped controls
  * (radios, chips, palette) use `labelId(id)` with aria-labelledby instead.
+ * Inside a PinContext a pin button follows the label.
  */
 export function Field({
   id,
@@ -37,15 +39,18 @@ export function Field({
   return (
     <div>
       <div className="flex min-h-6 items-center justify-between gap-4">
-        {labelFor ? (
-          <label htmlFor={labelFor} id={labelId(id)} className={`${labelClass} cursor-pointer`}>
-            {label}
-          </label>
-        ) : (
-          <span id={labelId(id)} className={labelClass}>
-            {label}
-          </span>
-        )}
+        <div className="flex min-w-0 items-center gap-1">
+          {labelFor ? (
+            <label htmlFor={labelFor} id={labelId(id)} className={`${labelClass} cursor-pointer`}>
+              {label}
+            </label>
+          ) : (
+            <span id={labelId(id)} className={labelClass}>
+              {label}
+            </span>
+          )}
+          <PinButton label={label} />
+        </div>
         {aside && <div className="flex shrink-0 items-center">{aside}</div>}
       </div>
       {description && (

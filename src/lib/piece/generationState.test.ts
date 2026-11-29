@@ -70,6 +70,27 @@ describe('generationReducer', () => {
     expect(changedSomething).toBe(true);
   });
 
+  it('randomize keeps pinned params and changes unpinned ones, even those that start pinned', () => {
+    const before = stateWith({ num: 5, fixed: 9 });
+    let fixedMoved = false;
+    for (let i = 0; i < 20; i++) {
+      const after = generationReducer(before, {
+        type: 'randomize', schema, seed: `p${i}`, rng: createRng(`p${i}`), pinned: new Set(['num']),
+      });
+      expect(after.gen.p.num).toBe(5);
+      if (after.gen.p.fixed !== 9) fixedMoved = true;
+    }
+    expect(fixedMoved).toBe(true);
+  });
+
+  it('randomize with everything pinned changes only the seed', () => {
+    const before = stateWith({ num: 5 });
+    const after = generationReducer(before, {
+      type: 'randomize', schema, seed: 'new', rng: createRng('k'), pinned: new Set(Object.keys(schema)),
+    });
+    expect(after.gen).toEqual({ ...before.gen, s: 'new' });
+  });
+
   it('randomize is deterministic for a given rng seed', () => {
     const before = stateWith({});
     const a = generationReducer(before, { type: 'randomize', schema, seed: 'x', rng: createRng('k') });

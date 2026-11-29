@@ -1,7 +1,8 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState, useSyncExternalStore } from 'react';
 import type { Generation, PieceDefinition } from '@/lib/piece/types';
+import { noPins, pinnedKeys, pinStore } from '@/lib/piece/pins';
 import { useGeneration } from '@/lib/piece/useGeneration';
 import { printHref } from '@/lib/print/paper';
 import { isLive } from '@/lib/live/live';
@@ -25,6 +26,10 @@ interface ArtViewProps {
 export default function ArtView({ slug, initialCode, initialSeed }: ArtViewProps) {
   const { piece, state, code, renderDelayMs, regenerate, randomize, reset, setParam, dismissIssues, goLive } =
     useGeneration(slug, initialCode, initialSeed);
+  const { schema } = piece;
+  const pins = useSyncExternalStore(pinStore.subscribe, () => pinStore.get(slug), noPins);
+  const pinned = useMemo(() => pinnedKeys(schema, pins), [schema, pins]);
+  const togglePin = useCallback((key: string) => pinStore.toggle(slug, schema, key), [slug, schema]);
   const latest = latestVersion(slug);
   const isOutdated = latest !== undefined && latest > state.gen.v;
   // Endless/interactive generations run live; one with a stop step n is a captured moment (a build to n).
@@ -73,9 +78,9 @@ export default function ArtView({ slug, initialCode, initialSeed }: ArtViewProps
       panel={
         <>
           <PanelHeader title={piece.title} description={piece.description} meta={`v${state.gen.v} · seed ${state.gen.s}`} />
-          <PrimaryActions onRegenerate={regenerate} onRandomize={randomize} onReset={reset} />
+          <PrimaryActions onRegenerate={regenerate} onRandomize={() => randomize(pinned)} onReset={reset} />
           <div className="mt-8">
-            <ParamPanel schema={piece.schema} params={state.gen.p} onChange={setParam} />
+            <ParamPanel schema={piece.schema} params={state.gen.p} onChange={setParam} pinned={pinned} onTogglePin={togglePin} />
           </div>
           <SecondaryActions
             piece={piece}
@@ -131,7 +136,7 @@ function PrimaryActions(props: { onRegenerate(): void; onRandomize(): void; onRe
         <Icon name="dice" size={16} />
         Regenerate
       </Button>
-      <Button variant="quiet" className="flex-1" onClick={props.onRandomize} title="New seed and random settings">
+      <Button variant="quiet" className="flex-1" onClick={props.onRandomize} title="New seed and random settings (pinned ones stay)">
         <Icon name="shuffle" size={16} />
         Randomize
       </Button>

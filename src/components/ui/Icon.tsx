@@ -25,6 +25,7 @@ export const ICON_NAMES = [
   'chevron-down',
   'arrow-left',
   'video',
+  'pin',
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];
@@ -84,6 +85,7 @@ const PATHS: Record<IconName, ReactNode> = {
       <path d="M12.5 9l5-2.5v7l-5-2.5" />
     </>
   ),
+  pin: <path d="M7 3.5h6M8 3.5v5L5.5 12h9L12 8.5v-5M10 12v5" />,
 };
 
 export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {

@@ -9,7 +9,7 @@ export type ParamSpec =
   | { kind: 'select'; default: string; options: readonly string[] }
   | { kind: 'multiselect'; default: string[]; options: readonly string[]; minSelected?: number };
 
-/** `randomize` defaults to true. */
+/** `randomize` defaults to true; `false` starts the param pinned (the viewer can unpin it). */
 export type ParamMeta = { label: string; description?: string; group?: string; randomize?: boolean };
 
 export type ParamSchema = Record<string, ParamSpec & ParamMeta>;
